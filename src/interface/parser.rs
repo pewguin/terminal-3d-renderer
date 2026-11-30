@@ -6,7 +6,8 @@ use std::path::Path;
 use crate::math::mesh::Mesh;
 use crate::math::triangle::Triangle;
 use crate::math::vertex::Vertex;
-use crate::rendering::stroke::Stroke;
+use crate::rendering::character::Character;
+use crate::rendering::colors::WHITE;
 
 pub fn parse_mesh(path: &Path) -> Result<Mesh, String> {
     let contents = match fs::read_to_string(&path) {
@@ -46,7 +47,7 @@ pub fn parse_mesh(path: &Path) -> Result<Mesh, String> {
                                 None => return Err(format!("Invalid face line: {}", line)),
                             }
                         }
-                        faces.push(Triangle::from_vertexes(components[0], components[1], components[2], Stroke::new([255, 255, 255], '█')))
+                        faces.push(Triangle::from_vertexes(components[0], components[1], components[2], WHITE))
                     }
                     _ => {},
                 }

@@ -9,11 +9,10 @@ pub struct Vector {
 }
 
 impl Vector {
-    pub fn new(x: f32, y: f32, z: f32) -> Vector {
+    pub const ZERO: Self = Vector::new(0.0, 0.0, 0.0);
+
+    pub const fn new(x: f32, y: f32, z: f32) -> Vector {
         Vector { x, y, z }
-    }
-    pub fn zero() -> Vector {
-        Vector::new(0.0, 0.0, 0.0)
     }
     pub fn dot(&self, other: Vector) -> f32 {
         self.x * other.x + self.y * other.y + self.z * other.z

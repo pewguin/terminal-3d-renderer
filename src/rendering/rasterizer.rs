@@ -1,13 +1,13 @@
-use crate::math::vertex::Vertex;
+use crate::debug::debug_logger::log;
+use crate::math::vector::Vector;
 use crate::math::triangle::Triangle;
 use crate::rendering::camera::Camera;
 use crate::math::geometry::signed_area;
-use crate::math::projection_type::ProjectionType;
 use crate::rendering::point::Point;
 use crate::rendering::screen_buffer::ScreenBuffer;
 
-pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera, prj_type: &ProjectionType) {
-    let vertexes = tri.verts.map(|v| cam.project(v, prj_type));
+pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera) {
+    let vertexes = tri.verts.map(|v| cam.project(v));
 
     let min_x = (*vertexes.map(|v| v.x.round() as i32).iter().min().unwrap()).max(0);
     let min_y = (*vertexes.map(|v| v.y.round() as i32).iter().min().unwrap()).max(0);
@@ -36,7 +36,9 @@ pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera, prj_t
             }
             
             if inside {
-                buf.set_pixel(x as u16, y as u16, tri.stroke.shaded(tri.normal()));
+                let m = (tri.normal().normalized().dot(Vector::new(0.0, 1.0, 0.0)) + 1.0) / 2.0;
+                log(20, format!("a pixel is in a tri! at {} {}, with color {:?}", x, y, m));
+                buf.set_pixel(x as u16, y as u16);
             }
         }
     }

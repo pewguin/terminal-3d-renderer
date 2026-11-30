@@ -9,7 +9,7 @@ use crate::math::vector::Vector;
 
 #[derive(Clone, Debug)]
 pub struct Object {
-    pub base_mesh: Mesh,
+    pub mesh: Mesh,
     pub active_commands: Vec<ActiveCommand>,
     rotation: Quaternion,
     position: Vector,
@@ -18,28 +18,30 @@ pub struct Object {
 impl Object {
     pub fn new(m: Mesh) -> Object {
         Object {
-            base_mesh: m,
+            mesh: m,
             active_commands: Vec::new(),
             rotation: Quaternion::identity(),
             position: Vector::new(0.0, 0.0, 0.0),
         }
     }
+
     pub fn add_command(&mut self, command: ActiveCommand) {
         self.active_commands.push(command);
     }
-    // The time that passes tells me many lovely things
+    
     pub fn pass_time(&mut self, time: Duration) {
         for cmd in self.active_commands.iter_mut() {
             cmd.time_passed += time;
         }
     }
+
     pub fn apply_commands(&mut self) -> Mesh {
         let mut total_translation = self.position;
         let mut total_rotation = self.rotation;
         let mut over = false;
 
         for cmd in &self.active_commands {
-            let mut translation = Vector::zero();
+            let mut translation = Vector::ZERO;
             let mut rotation = Quaternion::identity();
 
             match cmd.command {
@@ -84,6 +86,6 @@ impl Object {
            }
         });
 
-        self.base_mesh.clone().rotate(&total_rotation).translate(&total_translation)
+        self.mesh.clone().rotate(&total_rotation).translate(&total_translation)
     }
 }

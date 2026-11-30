@@ -19,21 +19,15 @@ impl Camera {
     pub fn mv(&mut self, v: Vector) {
         self.origin = self.origin + v;
     }
-    pub fn project(&self, v: Vertex, prj_type: &ProjectionType) -> Point {
+    pub fn project(&self, v: Vertex) -> Point {
         let center_x = self.screen_width as f32 / 2.0;
         let center_y = self.screen_height as f32 / 2.0;
         let v = v - self.origin;
         
-        let p = match prj_type {
-            ProjectionType::Perspective => {
-                let f = 1.0 / (self.fov / 2.0).tan();
-                (v.x * f * SCALE / v.z,
-                v.y * f * SCALE / -v.z)
-            }
-            ProjectionType::Orthographic => {
-                (v.x,
-                v.y)
-            }
+        let p = {
+            let f = 1.0 / (self.fov / 2.0).tan();
+            (v.x * f * SCALE / v.z,
+            v.y * f * SCALE / -v.z)
         };
 
         Point::new(

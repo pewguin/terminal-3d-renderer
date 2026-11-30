@@ -18,7 +18,7 @@ impl DebugLogger {
     }
 }
 
-pub static DEBUG_LOGGER : Lazy<Mutex<DebugLogger>> = Lazy::new(|| Mutex::new(DebugLogger::new()));
+static DEBUG_LOGGER : Lazy<Mutex<DebugLogger>> = Lazy::new(|| Mutex::new(DebugLogger::new()));
 
 pub fn log<D: Debug>(line: i32, message: D) {
     let mut dbg = DEBUG_LOGGER.lock().unwrap();

@@ -6,7 +6,6 @@ use termion::event::Key;
 use crate::debug::debug_logger::{log, log_disp};
 use crate::math::euler_rotation::EulerRotation;
 use crate::math::vector::Vector;
-use crate::interface::input_context::InputContext;
 use crate::math::quaternion::Quaternion;
 
 #[derive(Debug, Clone, Copy)]
@@ -45,13 +44,13 @@ impl Input {
             current_history: 0,
         }
     }
-    pub fn process_key(&mut self, k: Key, ctx: &mut InputContext) {
+    pub fn process_key(&mut self, k: Key) -> Option<ActiveCommand> {
         if let Key::Char(c) = k {
             if c == '\n' {
-                match self.parse_command() {
-                    Ok(command) => ctx.buffer.add_command_to_obj(command, 0),
-                    Err(e) => log(0, e.to_string()),
-                }
+                return match self.parse_command() {
+                    Ok(command) => Some(command),
+                    Err(e) => { log(0, e.to_string()); None },
+                };
             }
             else {
                 self.command.push(c);
@@ -59,7 +58,6 @@ impl Input {
         }
         else if let Key::Ctrl(c) = k {
             if c == 'c' {
-                *ctx.exit = true
             }
         }
         else if matches!(k, Key::Backspace) {
@@ -67,7 +65,7 @@ impl Input {
         }
         else if matches!(k, Key::Up) {
             if self.history.len() == 0 {
-                return;
+                return None;
             }
             if self.current_history < self.history.len() {
                 self.current_history += 1;
@@ -83,6 +81,7 @@ impl Input {
                 self.command = self.get_history(self.current_history);
             }
         }
+        None
     }
     fn add_history(&mut self, line: String) {
         if self.history.len() > self.history.capacity() {
@@ -106,7 +105,7 @@ impl Input {
             None => return err
         };
 
-        let mut vec = Vector::zero();
+        let mut vec = Vector::ZERO;
         for c in caps[2].chars() {
             match c {
                 'x' => vec.x = 1.0,
