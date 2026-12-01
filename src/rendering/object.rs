@@ -1,10 +1,7 @@
 use std::time::Duration;
-use crate::debug::debug_logger::log;
 use crate::interface::input::{ActiveCommand, CommandType, InterpolationMode};
-use crate::math::euler_rotation::EulerRotation;
 use crate::math::mesh::Mesh;
 use crate::math::quaternion::Quaternion;
-use crate::math::triangle::Triangle;
 use crate::math::vector::Vector;
 
 #[derive(Clone, Debug)]

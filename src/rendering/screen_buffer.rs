@@ -10,8 +10,8 @@ use crate::rendering::point::Point;
 pub struct ScreenBuffer {
     pub width: u16,
     pub height: u16,
-    pixel_width: u16,
-    pixel_height: u16,
+    pub pixel_width: u16,
+    pub pixel_height: u16,
     pixel_buffer: Vec<Character<u8>>,
     text_buffer: Vec<Character<char>>,
 }

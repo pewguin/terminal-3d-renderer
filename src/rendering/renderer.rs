@@ -4,15 +4,17 @@ use crate::{debug::debug_logger::log, interface::input::ActiveCommand, math::{me
 
 pub struct Renderer {
     buffer: ScreenBuffer,
-    camera: Camera,
+    pub camera: Camera,
     objects: Vec<Object>
 }
 
 impl Renderer {
     pub fn new(width: u16, height: u16) -> Self {
+        let buffer = ScreenBuffer::new(width, height);
+        let camera = Camera::new(Vertex::new(0.0, 0.0, -50.0), buffer.pixel_width, buffer.pixel_height);
         Self {
-            buffer: ScreenBuffer::new(width, height),
-            camera: Camera::new(Vertex::new(0.0, 0.0, -50.0), width, height),
+            buffer,
+            camera,
             objects: Vec::new(),
         }
     }

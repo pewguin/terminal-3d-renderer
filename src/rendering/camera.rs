@@ -1,8 +1,5 @@
-use crate::debug::debug_logger::log;
-use crate::math::triangle::Triangle;
 use crate::math::vector::Vector;
 use crate::math::vertex::Vertex;
-use crate::math::projection_type::ProjectionType;
 use crate::rendering::point::Point;
 
 pub const SCALE: f32 = 20.0;
@@ -16,9 +13,11 @@ impl Camera {
     pub fn new(origin: Vertex, screen_width: u16, screen_height: u16) -> Self {
         Self { origin, screen_width, screen_height, fov: 90.0_f32.to_radians() }
     }
+
     pub fn mv(&mut self, v: Vector) {
         self.origin = self.origin + v;
     }
+
     pub fn project(&self, v: Vertex) -> Point {
         let center_x = self.screen_width as f32 / 2.0;
         let center_y = self.screen_height as f32 / 2.0;
