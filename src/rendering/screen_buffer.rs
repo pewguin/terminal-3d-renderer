@@ -1,19 +1,15 @@
 use std::io::Write;
-use termion::color;
-use termion::color::{Color, Fg};
 use termion::cursor::Goto;
-use crate::debug::debug_logger::log;
-use crate::rendering::character::{Character, TextColor};
+use crate::rendering::character::{Character, ContinouslyShaded, TextColor};
 use crate::rendering::colors::WHITE;
-use crate::rendering::point::Point;
 
 pub struct ScreenBuffer {
     pub width: u16,
     pub height: u16,
     pub pixel_width: u16,
     pub pixel_height: u16,
-    pixel_buffer: Vec<Character<u8>>,
-    text_buffer: Vec<Character<char>>,
+    pixel_buffer: Vec<Character<u8, ContinouslyShaded>>,
+    text_buffer: Vec<Character<char, TextColor>>,
 }
 
 const BRAILE_WIDTH: u16 = 2;
@@ -27,7 +23,7 @@ impl ScreenBuffer {
             height,
             pixel_width: width * BRAILE_WIDTH,
             pixel_height: height * BRAILE_HEIGHT,
-            pixel_buffer: vec![Character::new(0_u8, WHITE); size],
+            pixel_buffer: vec![Character::new(0_u8, ContinouslyShaded::new(1.0)); size],
             text_buffer: vec![Character::new(' ', WHITE); size],
         }
     }
@@ -37,31 +33,32 @@ impl ScreenBuffer {
         if i < self.width * self.height {
             Some(i as usize)
         } else {
-            panic!();
             None
         }
     }
 
-    pub fn set_pixel(&mut self, x: u16, y: u16) {
+    pub fn set_pixel(&mut self, x: u16, y: u16, shade: f32) {
         let (charx, chary) = (x / BRAILE_WIDTH, y / BRAILE_HEIGHT);
         let (innerx, innery) = (x % BRAILE_WIDTH, y % BRAILE_HEIGHT);
         let i = self.index_of(charx, chary).unwrap();
+
         self.pixel_buffer[i] = self.pixel_buffer[i].with_filled(innerx as u8, innery as u8);
+        self.pixel_buffer[i].color.update(shade);
     }
 
-    pub fn set_character(&mut self, x: u16, y: u16, s: Character<char>) {
+    pub fn set_character(&mut self, x: u16, y: u16, s: Character<char, TextColor>) {
         self.index_of(x, y).map(|i| self.text_buffer[i] = s);
     }
     
     pub fn fill_string(&mut self, s: &str, x: u16, y: u16) {
         for (i, c) in s.chars().enumerate() {
-            let character: Character<char> = Character::new(c, WHITE);
+            let character: Character<char, TextColor> = Character::new(c, WHITE);
             self.set_character(x + i as u16, y, character);
         }
     }
 
     pub fn clear(&mut self) {
-        self.pixel_buffer.fill(Character::new(0_u8, WHITE));
+        self.pixel_buffer.fill(Character::new(0_u8, ContinouslyShaded::new(1.0)));
         self.text_buffer.fill(Character::new(' ', WHITE));
     }
 

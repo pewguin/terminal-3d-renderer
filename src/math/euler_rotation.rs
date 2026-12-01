@@ -2,7 +2,6 @@ use std::ops::{AddAssign, Mul, MulAssign};
 use crate::math::quaternion::Quaternion;
 use crate::math::rotation::Rotation;
 use crate::math::vector::Vector;
-use crate::math::vertex::Vertex;
 
 pub struct EulerRotation {
     pub x: f32,

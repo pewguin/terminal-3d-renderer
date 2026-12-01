@@ -2,7 +2,7 @@ use std::ops;
 use crate::math::rotation::Rotation;
 use crate::math::vector::Vector;
 use crate::math::vertex::Vertex;
-use crate::rendering::character::{Character, TextColor};
+use crate::rendering::character::TextColor;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Triangle {

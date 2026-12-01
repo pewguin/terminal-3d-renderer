@@ -2,7 +2,6 @@ use std::ops;
 use crate::math::euler_rotation::EulerRotation;
 use crate::math::rotation::Rotation;
 use crate::math::vector::Vector;
-use crate::math::vertex::Vertex;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Quaternion {
@@ -49,7 +48,7 @@ impl Quaternion {
     }
 
     pub fn slerp(&self, q2: Quaternion, t: f32) -> Quaternion {
-        let mut q1 = self.normalized();
+        let q1 = self.normalized();
         let mut q2 = q2.normalized();
 
         let mut dot = q1.dot(&q2);

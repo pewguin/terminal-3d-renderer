@@ -3,8 +3,7 @@ use std::fmt::Display;
 use std::time::Duration;
 use regex::Regex;
 use termion::event::Key;
-use crate::debug::debug_logger::{log, log_disp};
-use crate::math::euler_rotation::EulerRotation;
+use crate::debug::debug_logger::log;
 use crate::math::vector::Vector;
 use crate::math::quaternion::Quaternion;
 

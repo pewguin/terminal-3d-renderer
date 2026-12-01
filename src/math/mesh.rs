@@ -1,9 +1,7 @@
 use std::ops;
-use std::path::Path;
 use crate::math::rotation::Rotation;
 use crate::math::triangle::Triangle;
 use crate::math::vector::Vector;
-use crate::math::vertex::Vertex;
 
 #[derive(Debug, Clone)]
 pub struct Mesh {

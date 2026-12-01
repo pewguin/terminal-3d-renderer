@@ -25,7 +25,7 @@ pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera) {
             let p = Point::new(x as f32 + 0.5, y as f32 + 0.5);
 
             let mut inside = true;
-            for (i, (p0, p1)) in e.iter().enumerate() {
+            for (_, (p0, p1)) in e.iter().enumerate() {
                 let a = signed_area(*p0, *p1, p);
                 let top_left = is_top_left(*p0, *p1);
                 if a < 0.0 || (a == 0.0 && !top_left) {
@@ -36,7 +36,7 @@ pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera) {
             
             if inside {
                 let m = (tri.normal().normalized().dot(Vector::new(0.0, 1.0, 0.0)) + 1.0) / 2.0;
-                buf.set_pixel(x as u16, y as u16);
+                buf.set_pixel(x as u16, y as u16, m);
             }
         }
     }

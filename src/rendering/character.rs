@@ -1,7 +1,5 @@
 use std::fmt::{Debug, Display};
 
-use crate::{math::vector::Vector, rendering::colors::WHITE};
-
 #[derive(Debug, Clone, Copy)]
 pub struct TextColor([u8; 3]);
 
@@ -16,36 +14,45 @@ impl TextColor {
 }
 
 #[derive(Debug, Clone, Copy)]
-pub struct Character<T> {
-    pub color: TextColor,
-    pub repr: T,
+pub struct ContinouslyShaded {
+    shade_sum: f32,
+    count: f32,
 }
 
-impl<T> Character<T> {
-    pub fn shaded(self, normal: Vector) -> Self {
-        let m = (normal.normalized().dot(Vector::new(0.0, 1.0, 0.0)) + 1.0) / 2.0;
-        let c = self.color.0.map(|v| (v as f32 * m).round() as u8);
-
-        Self { color: TextColor::from(c), repr: self.repr }
+impl ContinouslyShaded {
+    pub fn new(shade: f32) -> Self {
+        Self { shade_sum: shade, count: 1.0 }
     }
 
-    pub fn colored(&mut self, color: TextColor) -> &mut Self {
-        self.color = color;
-        self
+    pub fn update(&mut self, shade: f32) {
+        self.shade_sum += shade;
+        self.count += 1.0;
     }
+}
 
-    pub fn new(repr: T, color: TextColor) -> Self {
+trait Rgb { fn rgb(&self) -> [u8; 3]; }
+
+impl Rgb for TextColor {
+    fn rgb(&self) -> [u8; 3] { self.0 }
+}
+
+impl Rgb for ContinouslyShaded {
+    fn rgb(&self) -> [u8; 3] { [(self.shade_sum / self.count * 255.0).round() as u8; 3] }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Character<T, C> {
+    pub repr: T,
+    pub color: C,
+}
+
+impl<T, C> Character<T, C> {
+    pub fn new(repr: T, color: C) -> Self {
         Self { repr, color }
     }
 }
 
-impl<D: Default> Default for Character<D> {
-    fn default() -> Self {
-        Self { color: WHITE.into(), repr: D::default() }
-    }
-}
-
-impl Character<u8> {
+impl<C> Character<u8, C> {
     pub fn with_filled(mut self, x: u8, y: u8) -> Self {
         let into = if y < 3 { x * 3 + y } else { x + 6 };
         let mask = 0x1 << into;
@@ -59,7 +66,16 @@ impl Character<u8> {
     }
 }
 
-impl Character<char> {
+impl Character<u8, ContinouslyShaded> {
+    fn with_filled_shade(self, x: u8, y: u8, shade: f32) -> Self {
+        let mut s = self.with_filled(x, y);
+        s.color.update(shade);
+        s
+    }
+}
+
+
+impl<C> Character<char, C> {
     pub fn with_character(&mut self, character: char) -> &mut Self {
         self.repr = character;
         self
@@ -80,10 +96,11 @@ impl DisplayAsChar for u8 {
     }
 }
 
-impl<T> Display for Character<T>
-where T: DisplayAsChar {
+impl<T, C> Display for Character<T, C>
+where T: DisplayAsChar, C: Rgb {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "\x1b[38;2;{};{};{}m{}", self.color.0[0], self.color.0[1], self.color.0[2], self.repr.character())
+        let color = self.color.rgb();
+        write!(f, "\x1b[38;2;{};{};{}m{}", color[0], color[1], color[2], self.repr.character())
     }
 }
 

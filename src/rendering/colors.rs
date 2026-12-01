@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use crate::rendering::character::TextColor;
 
 pub const WHITE: TextColor = TextColor::from([255; 3]);

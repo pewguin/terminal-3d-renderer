@@ -1,6 +1,6 @@
-use std::{cmp::Ordering, collections::HashMap, io::Write, time::Duration};
+use std::{cmp::Ordering, io::Write, time::Duration};
 
-use crate::{debug::debug_logger::log, interface::input::ActiveCommand, math::{mesh::Mesh, triangle::Triangle, vector::Vector, vertex::Vertex}, rendering::{camera::Camera, object::{self, Object}, point::Point, rasterizer::draw_triangle, screen_buffer::ScreenBuffer}};
+use crate::{debug::debug_logger::log, interface::input::ActiveCommand, math::{triangle::Triangle, vertex::Vertex}, rendering::{camera::Camera, object::Object, rasterizer::draw_triangle, screen_buffer::ScreenBuffer}};
 
 pub struct Renderer {
     buffer: ScreenBuffer,

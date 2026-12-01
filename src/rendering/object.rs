@@ -56,7 +56,7 @@ impl Object {
                     cmd.time_passed.as_secs_f32() / duration.as_secs_f32()
                 },
                 InterpolationMode::Continuous => cmd.time_passed.as_secs_f32(),
-                InterpolationMode::Oscillation { period } => todo!()
+                InterpolationMode::Oscillation { period: _ } => todo!()
             };
 
             translation *= coef;
