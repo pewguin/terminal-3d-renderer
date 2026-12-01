@@ -53,24 +53,17 @@ impl<T, C> Character<T, C> {
 }
 
 impl<C> Character<u8, C> {
-    pub fn with_filled(mut self, x: u8, y: u8) -> Self {
+    pub fn fill(&mut self, x: u8, y: u8) {
         let into = if y < 3 { x * 3 + y } else { x + 6 };
         let mask = 0x1 << into;
         self.repr |= mask;
-        self
-    }
-
-    pub fn filled(mut self) -> Self {
-        self.repr = 0b1111_1111;
-        self
     }
 }
 
 impl Character<u8, ContinouslyShaded> {
-    fn with_filled_shade(self, x: u8, y: u8, shade: f32) -> Self {
-        let mut s = self.with_filled(x, y);
-        s.color.update(shade);
-        s
+    pub fn fill_and_shade(&mut self, x: u8, y: u8, shade: f32) {
+        self.fill(x, y);
+        self.color.update(shade);
     }
 }
 

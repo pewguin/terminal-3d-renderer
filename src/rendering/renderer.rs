@@ -44,9 +44,7 @@ impl Renderer {
         self.clear_buffer();
         let mut tris = self.objects.iter_mut().flat_map(|o| o.apply_commands().tris.clone()).collect();
         Self::order_tris_by_z(&mut tris);
-        log(8, format!("there are {} tris", tris.len()));
         for tri in tris {
-            log(9, format!("Im drawing this one!"));
             draw_triangle(&mut self.buffer, &tri, &self.camera);
         }
     }

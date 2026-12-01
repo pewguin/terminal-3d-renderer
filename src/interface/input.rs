@@ -50,19 +50,15 @@ impl Input {
                     Ok(command) => Some(command),
                     Err(e) => { log(0, e.to_string()); None },
                 };
-            }
-            else {
+            } else {
                 self.command.push(c);
             }
-        }
-        else if let Key::Ctrl(c) = k {
+        } else if let Key::Ctrl(c) = k {
             if c == 'c' {
             }
-        }
-        else if matches!(k, Key::Backspace) {
+        } else if matches!(k, Key::Backspace) {
             self.command.pop();
-        }
-        else if matches!(k, Key::Up) {
+        } else if matches!(k, Key::Up) {
             if self.history.len() == 0 {
                 return None;
             }
@@ -70,13 +66,11 @@ impl Input {
                 self.current_history += 1;
             }
             self.command = self.get_history(self.current_history);
-        }
-        else if matches!(k, Key::Down) {
+        } else if matches!(k, Key::Down) {
             self.current_history = self.current_history.max(1) - 1;
             if self.current_history == 0 {
                 self.command = String::new();
-            }
-            else {
+            } else {
                 self.command = self.get_history(self.current_history);
             }
         }
@@ -126,6 +120,7 @@ impl Input {
             }),
             None => Duration::from_secs(0)
         };
+
         let interpolation = match caps.get(4) {
             Some(i) => match i.as_str() {
                 "l" => InterpolationMode::Linear { duration: dur },

@@ -42,8 +42,7 @@ impl ScreenBuffer {
         let (innerx, innery) = (x % BRAILE_WIDTH, y % BRAILE_HEIGHT);
         let i = self.index_of(charx, chary).unwrap();
 
-        self.pixel_buffer[i] = self.pixel_buffer[i].with_filled(innerx as u8, innery as u8);
-        self.pixel_buffer[i].color.update(shade);
+        self.pixel_buffer[i].fill_and_shade(innerx as u8, innery as u8, shade);
     }
 
     pub fn set_character(&mut self, x: u16, y: u16, s: Character<char, TextColor>) {
