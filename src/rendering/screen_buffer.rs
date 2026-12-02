@@ -1,6 +1,6 @@
 use std::io::Write;
 use termion::cursor::Goto;
-use crate::rendering::character::{Character, ContinouslyShaded, TextColor};
+use crate::rendering::character::{Character, SubcharacterColor, TextColor};
 use crate::rendering::colors::WHITE;
 
 pub struct ScreenBuffer {
@@ -8,7 +8,7 @@ pub struct ScreenBuffer {
     pub height: u16,
     pub pixel_width: u16,
     pub pixel_height: u16,
-    pixel_buffer: Vec<Character<u8, ContinouslyShaded>>,
+    pixel_buffer: Vec<Character<u8, SubcharacterColor<TextColor>>>,
     text_buffer: Vec<Character<char, TextColor>>,
 }
 
@@ -23,7 +23,7 @@ impl ScreenBuffer {
             height,
             pixel_width: width * BRAILE_WIDTH,
             pixel_height: height * BRAILE_HEIGHT,
-            pixel_buffer: vec![Character::new(0_u8, ContinouslyShaded::new(1.0)); size],
+            pixel_buffer: vec![Character::new(0_u8, SubcharacterColor::default()); size],
             text_buffer: vec![Character::new(' ', WHITE); size],
         }
     }
@@ -42,7 +42,7 @@ impl ScreenBuffer {
         let (innerx, innery) = (x % BRAILE_WIDTH, y % BRAILE_HEIGHT);
         let i = self.index_of(charx, chary).unwrap();
 
-        self.pixel_buffer[i].fill_and_shade(innerx as u8, innery as u8, shade);
+        self.pixel_buffer[i].fill_and_color(innerx as u8, innery as u8, TextColor::from_shade(shade));
     }
 
     pub fn set_character(&mut self, x: u16, y: u16, s: Character<char, TextColor>) {
@@ -57,7 +57,7 @@ impl ScreenBuffer {
     }
 
     pub fn clear(&mut self) {
-        self.pixel_buffer.fill(Character::new(0_u8, ContinouslyShaded::new(1.0)));
+        self.pixel_buffer.fill(Character::new(0_u8, SubcharacterColor::default()));
         self.text_buffer.fill(Character::new(' ', WHITE));
     }
 

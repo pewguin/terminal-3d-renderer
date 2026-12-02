@@ -13,8 +13,7 @@ use std::thread::sleep;
 use std::time::Duration;
 use termion::event::Key;
 use termion::input::TermRead;
-use crate::debug::debug_logger::{get_logs, log, log_disp};
-use crate::math::vertex::Vertex;
+use crate::debug::debug_logger::{get_logs, log_disp};
 use crate::rendering::renderer::Renderer;
 use crate::interface::input::Input;
 use crate::interface::parser::parse_mesh;
@@ -39,12 +38,13 @@ fn main() {
     renderer.clear_buffer();
     let mut input = Input::new();
 
-    let size = 20.0;
+    let size = 40.0;
 
     let cube_mesh = match parse_mesh(&Path::new("assets/torus.obj")) {
         Ok(mesh) => mesh,
         Err(e) => panic!("{}", e)
     };
+
     let cube = Object::new(cube_mesh * size);
     renderer.add_object(cube);
     
@@ -61,8 +61,6 @@ fn main() {
         renderer.update(FRAME_TIME);
 
         log_disp(1, &input);
-        let vert = Vertex::new(1.0, 1.0, 4.0);
-        log(5, format!("{:?} projects onto {:?}", vert, renderer.camera.project(vert)));
 
         renderer.render();
         renderer.add_lines(get_logs(term_dims.1));
