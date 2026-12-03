@@ -13,13 +13,7 @@ pub enum CommandType {
     Rotate { delta: Quaternion },
 }
 
-#[derive(Debug, Clone, Copy)]
-pub enum InterpolationMode {
-    Instant,
-    Linear { duration: Duration },
-    Continuous,
-    Oscillation { period: Duration },
-}
+
 
 #[derive(Debug, Copy, Clone)]
 pub struct ActiveCommand {
@@ -76,17 +70,21 @@ impl Input {
         }
         None
     }
+
     fn add_history(&mut self, line: String) {
         if self.history.len() > self.history.capacity() {
             self.history.pop_back();
         }
         self.history.push_front(line);
     }
+
     fn get_history(&self, i: usize) -> String {
         self.history.get(i.max(1) - 1).unwrap().clone()
     }
+
     fn parse_command(&mut self) -> Result<ActiveCommand, String> {
         let err = Err(format!("error parsing command '{}'", self.command.clone()));
+        // [target object]?:C [oper] [oper arguments] [
         // G1: movement type
         // G2: axis/axes
         // G3: delta

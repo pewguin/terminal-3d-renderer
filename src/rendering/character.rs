@@ -8,10 +8,6 @@ const fn braile_byte_index(x: u8, y: u8) -> u8 {
 pub struct TextColor([u8; 3]);
 
 impl TextColor {
-    pub const fn new(r: u8, g: u8, b: u8) -> Self {
-        Self::from([r, g, b])
-    }
-
     pub const fn from(value: [u8; 3]) -> Self {
         Self(value)
     }
@@ -82,14 +78,6 @@ impl<C> Character<u8, SubcharacterColor<C>> {
     pub fn fill_and_color(&mut self, x: u8, y: u8, color: C) {
         self.fill(x, y);
         self.color.update(x, y, color);
-    }
-}
-
-
-impl<C> Character<char, C> {
-    pub fn with_character(&mut self, character: char) -> &mut Self {
-        self.repr = character;
-        self
     }
 }
 

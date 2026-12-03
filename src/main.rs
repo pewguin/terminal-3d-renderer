@@ -16,7 +16,6 @@ use termion::input::TermRead;
 use crate::debug::debug_logger::{get_logs, log_disp};
 use crate::rendering::renderer::Renderer;
 use crate::interface::input::Input;
-use crate::interface::parser::parse_mesh;
 use crate::rendering::object::Object;
 
 const FRAME_TIME: Duration = Duration::from_micros(16_667);
