@@ -1,11 +1,10 @@
-use glam::Vec3;
+use glam::{Vec2, Vec3};
 
 use crate::math::triangle::Triangle;
 use crate::rendering::camera::Camera;
-use crate::rendering::point::Point;
 use crate::rendering::screen_buffer::ScreenBuffer;
 
-pub fn signed_area(a: Point, b: Point, c: Point) -> f32 {
+pub fn signed_area(a: Vec2, b: Vec2, c: Vec2) -> f32 {
     (b.x - a.x) * (c.y - a.y) - (b.y -a.y) * (c.x - a.x)
 }
 
@@ -26,7 +25,7 @@ pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera) {
 
     for y in min_y..max_y {
         for x in min_x..max_x {
-            let p = Point::new(x as f32 + 0.5, y as f32 + 0.5);
+            let p = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
 
             let mut inside = true;
             for (_, (p0, p1)) in e.iter().enumerate() {
@@ -47,7 +46,7 @@ pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera) {
 }
 
 
-fn is_top_left(a: Point, b: Point) -> bool {
+fn is_top_left(a: Vec2, b: Vec2) -> bool {
     // Top edge: y1 == y2 and x1 < x2 (horizontal, left to right)
     // Left edge: y1 < y2 (vertical, top to bottom)
     (a.y == b.y && a.x < b.x) || (a.y < b.y)

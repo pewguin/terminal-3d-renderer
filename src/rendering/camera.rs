@@ -1,37 +1,36 @@
-use glam::Vec3;
+use glam::{Mat4, Vec2, Vec3, camera::lh};
 
-use crate::rendering::point::Point;
+use crate::math::transform::Transform;
 
 pub const SCALE: f32 = 20.0;
 pub struct Camera {
-    pub origin: Vec3,
-    screen_width: u16,
-    screen_height: u16,
-    fov: f32
+    width: f32,
+    height: f32,
+    project: Mat4,
+    transform: Transform
 }
 impl Camera {
     pub fn new(origin: Vec3, screen_width: u16, screen_height: u16) -> Self {
-        Self { origin, screen_width, screen_height, fov: 90.0_f32.to_radians() }
+        let width = screen_width as f32;
+        let height = screen_height as f32;
+
+        let project = lh::proj::directx::perspective_infinite(
+            90.0_f32.to_radians(),
+            width / height,
+            0.0
+            );
+
+        Self { 
+            width,
+            height,
+            project,
+            transform: Transform::IDENTITY,
+        }
     }
 
-    pub fn mv(&mut self, v: Vec3) {
-        self.origin = self.origin + v;
-    }
+    pub fn project(&self, v: Vec3) -> Vec2 {
+        self.project.transform_point3(v).truncate().into()
 
-    pub fn project(&self, v: Vec3) -> Point {
-        let center_x = self.screen_width as f32 / 2.0;
-        let center_y = self.screen_height as f32 / 2.0;
-        let v = v - self.origin;
-        
-        let p = {
-            let f = 1.0 / (self.fov / 2.0).tan();
-            (v.x * f * SCALE / v.z,
-            v.y * f * SCALE / -v.z)
-        };
-
-        Point::new(
-            (p.0 * 2.0 + center_x).round(),
-            (p.1 + center_y).round()
-        )
+        // Vec2::new(x * self.width, y * self.height)
     }
 }
