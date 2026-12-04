@@ -4,6 +4,7 @@ mod math;
 mod debug;
 mod interface;
 
+use glam::Vec3;
 use termion::{async_stdin, raw::IntoRawMode, terminal_size};
 use std::io::{Write, stdout};
 use std::{backtrace, panic};
@@ -13,7 +14,7 @@ use std::time::Duration;
 use termion::event::Key;
 use termion::input::TermRead;
 use crate::debug::debug_logger::{get_logs, log_disp};
-use crate::interface::parsing::command_parser::CommandKind;
+use crate::interface::parsing::command_parser::{CommandKind, Transformation};
 use crate::interface::parsing::mesh_parser::parse_mesh;
 use crate::rendering::renderer::Renderer;
 use crate::interface::input::Input;
@@ -45,8 +46,11 @@ fn main() {
         Err(e) => panic!("{}", e)
     };
 
-    let cube = Object::new(cube_mesh);
+    let mut cube = Object::new(cube_mesh);
+    cube.transform.scale = Vec3::splat(size);
     renderer.add_object(cube);
+
+    let mut selected = 0;
     
     'frame: loop {
         while let Some(Ok(key)) = stdin.next() {
@@ -56,9 +60,21 @@ fn main() {
             if let Some(cmd) = input.process_key(key) {
                 match cmd {
                     Ok(c) => match c.1 {
-                        CommandKind::Transform(t) => renderer.add_command(c.0.unwrap_or(0) as usize, t),
-                        CommandKind::Open => todo!(),
-                        CommandKind::Select => todo!(),
+                        CommandKind::Transform(t) => renderer.add_command(c.0.unwrap_or(selected) as usize, t),
+                        CommandKind::Open(p) => {
+                            match parse_mesh(p.as_path()) {
+                                Ok(mesh) => {
+                                    renderer.add_object(Object::new(mesh))
+                                },
+                                Err(e) => log_disp(2, e)
+                            }
+                        },
+                        CommandKind::Select => {
+                            match c.0 {
+                                Some(i) => selected = i,
+                                None => log_disp(2, "specify object to select")
+                            }
+                        },
                     },
                     Err(e) => log_disp(2, e),
                 }

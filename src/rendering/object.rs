@@ -1,5 +1,6 @@
 use glam::Quat;
 
+use crate::debug::debug_logger::log;
 use crate::interface::parsing::command_parser::{InterpolationKind, Transformation, TransformationKind};
 use crate::math::mesh::Mesh;
 use crate::math::transform::Transform;
@@ -36,7 +37,7 @@ impl Object {
         for transform in &self.active_commands {
             let amount = match transform.interpolation {
                 InterpolationKind::Instant => transform.amount,
-                InterpolationKind::Linear { duration } => transform.time / duration * transform.amount,
+                InterpolationKind::Linear { duration } => (transform.time / duration).min(1.0).max(0.0) * transform.amount,
                 InterpolationKind::Continuous => transform.time * transform.amount,
                 InterpolationKind::Oscillation { period: _ } => todo!(),
             };
@@ -48,8 +49,10 @@ impl Object {
                 TransformationKind::Rotate => { t.rotation = Quat::from_euler(glam::EulerRot::XYZ, vec.x, vec.y, vec.z) * t.rotation },
                 TransformationKind::Scale => { t.scale *= vec },
             }
+
+            log(6, format!("t={:?} a={}", &t, amount));
         }
 
-        self.mesh.transformed(&t.matrix())
+        self.mesh.transformed(&(self.transform.matrix() * t.matrix()))
     }
 }
