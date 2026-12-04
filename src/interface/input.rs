@@ -24,7 +24,7 @@ impl Input {
         if let Key::Char(c) = k {
             if c == '\n' {
                 let res = Some(parse(&self.command));
-                self.history.push_back(std::mem::take(&mut self.command));
+                self.history.push_front(std::mem::take(&mut self.command));
                 return res;
             } else {
                 self.command.push(c);
