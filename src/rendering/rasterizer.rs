@@ -1,9 +1,13 @@
-use crate::math::vector::Vector;
+use glam::Vec3;
+
 use crate::math::triangle::Triangle;
 use crate::rendering::camera::Camera;
-use crate::math::geometry::signed_area;
 use crate::rendering::point::Point;
 use crate::rendering::screen_buffer::ScreenBuffer;
+
+pub fn signed_area(a: Point, b: Point, c: Point) -> f32 {
+    (b.x - a.x) * (c.y - a.y) - (b.y -a.y) * (c.x - a.x)
+}
 
 pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera) {
     let vertexes = tri.verts.map(|v| cam.project(v));
@@ -35,7 +39,7 @@ pub fn draw_triangle(buf: &mut ScreenBuffer, tri: &Triangle, cam: &Camera) {
             }
             
             if inside {
-                let m = (tri.normal().normalized().dot(Vector::new(0.0, 1.0, 0.0)) + 1.0) / 2.0;
+                let m = (tri.normal().normalize().dot(Vec3::new(0.0, 1.0, 0.0)) + 1.0) / 2.0;
                 buf.set_pixel(x as u16, y as u16, m);
             }
         }

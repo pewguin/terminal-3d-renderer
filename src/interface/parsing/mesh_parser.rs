@@ -1,8 +1,9 @@
 use std::fs;
 use std::path::Path;
+use glam::Vec3;
+
 use crate::math::mesh::Mesh;
 use crate::math::triangle::Triangle;
-use crate::math::vertex::Vertex;
 use crate::rendering::colors::WHITE;
 
 pub fn parse_mesh(path: &Path) -> Result<Mesh, String> {
@@ -11,7 +12,7 @@ pub fn parse_mesh(path: &Path) -> Result<Mesh, String> {
         Err(e) => return Err(e.to_string()),
     };
     
-    let mut vertexes: Vec<Vertex> = Vec::new();
+    let mut vertexes: Vec<Vec3> = Vec::new();
     let mut faces: Vec<Triangle> = Vec::new();
     
     for line in contents.lines() {
@@ -30,10 +31,10 @@ pub fn parse_mesh(path: &Path) -> Result<Mesh, String> {
                                 None => return Err(format!("Invalid vertex line: {}", line)),
                             }
                         }
-                        vertexes.push(Vertex::new(components[0], components[1], components[2]));
+                        vertexes.push(Vec3::new(components[0], components[1], components[2]));
                     },
                     "f" => {
-                        let mut components: Vec<Vertex> = Vec::new();
+                        let mut components: Vec<Vec3> = Vec::new();
                         for _ in 0..3 {
                             match tokens.next() {
                                 Some(token) => components.push(vertexes[match token.split('/').next().unwrap().parse::<usize>() {

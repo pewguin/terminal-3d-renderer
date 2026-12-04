@@ -1,24 +1,24 @@
-use crate::math::vector::Vector;
-use crate::math::vertex::Vertex;
+use glam::Vec3;
+
 use crate::rendering::point::Point;
 
 pub const SCALE: f32 = 20.0;
 pub struct Camera {
-    pub origin: Vertex,
+    pub origin: Vec3,
     screen_width: u16,
     screen_height: u16,
     fov: f32
 }
 impl Camera {
-    pub fn new(origin: Vertex, screen_width: u16, screen_height: u16) -> Self {
+    pub fn new(origin: Vec3, screen_width: u16, screen_height: u16) -> Self {
         Self { origin, screen_width, screen_height, fov: 90.0_f32.to_radians() }
     }
 
-    pub fn mv(&mut self, v: Vector) {
+    pub fn mv(&mut self, v: Vec3) {
         self.origin = self.origin + v;
     }
 
-    pub fn project(&self, v: Vertex) -> Point {
+    pub fn project(&self, v: Vec3) -> Point {
         let center_x = self.screen_width as f32 / 2.0;
         let center_y = self.screen_height as f32 / 2.0;
         let v = v - self.origin;

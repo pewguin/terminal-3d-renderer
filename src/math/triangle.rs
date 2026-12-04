@@ -1,21 +1,20 @@
 use std::ops;
-use crate::math::rotation::Rotation;
-use crate::math::vector::Vector;
-use crate::math::vertex::Vertex;
+use glam::{Mat4, Vec3};
+
 use crate::rendering::character::TextColor;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Triangle {
-    pub verts: [Vertex; 3],
+    pub verts: [Vec3; 3],
     pub color: TextColor
 }
 
 impl Triangle {
-    pub fn from_vertexes(p0: Vertex, p1: Vertex, p2: Vertex, s: TextColor) -> Self {
+    pub fn from_vertexes(p0: Vec3, p1: Vec3, p2: Vec3, s: TextColor) -> Self {
         Self { verts: [p0, p1, p2], color: s }
     }
 
-    pub fn from_array(p: [Vertex; 3], s: TextColor) -> Self {
+    pub fn from_array(p: [Vec3; 3], s: TextColor) -> Self {
         Self { verts: p, color: s }
     }
 
@@ -23,36 +22,16 @@ impl Triangle {
         return self.verts.iter().map(|v| v.z).sum::<f32>() / self.verts.len() as f32;
     }
 
-    pub fn translate(&self, v: &Vector) -> Triangle {
-        let vs = self.verts.map(|vtx| vtx + *v);
-        Self::from_array(vs, self.color)
-    }
-
-    pub fn rotate<R: Rotation>(&self, r: &R) -> Triangle {
-        let vs = self.verts.map(|v| r.rotate_vertex(v));
-        Self::from_array(vs, self.color)
-    }
-
-    pub fn with_color(&self, color: TextColor) -> Triangle {
-        Self { verts: self.verts, color }
-    }
-
-    pub fn normal(&self) -> Vector {
-        let ab: Vector = (self.verts[1] - self.verts[0]).into();
-        let ac: Vector = (self.verts[2] - self.verts[0]).into();
-        ab.cross(ac).normalized()
+    pub fn normal(&self) -> Vec3 {
+        let ab = self.verts[1] - self.verts[0];
+        let ac = self.verts[2] - self.verts[0];
+        ab.cross(ac).normalize()
     }
 }
 
-impl ops::Add<Vector> for Triangle {
+impl ops::Mul<&Mat4> for Triangle {
     type Output = Self;
-    fn add(self, rhs: Vector) -> Self {
-        Triangle::from_array(self.verts.map(|v| v + rhs), self.color)
-    }
-}
-impl ops::Mul<f32> for Triangle {
-    type Output = Self;
-    fn mul(self, rhs: f32) -> Self {
-        Self::from_array(self.verts.map(|v| v * rhs), self.color)
+    fn mul(self, rhs: &Mat4) -> Self {
+        Self::from_array(self.verts.map(|v| rhs.transform_point3(v)), self.color)
     }
 }

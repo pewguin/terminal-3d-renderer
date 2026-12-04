@@ -3,7 +3,6 @@ mod geometry;
 mod math;
 mod debug;
 mod interface;
-mod parser;
 
 use termion::{async_stdin, raw::IntoRawMode, terminal_size};
 use std::io::{Write, stdout};
@@ -14,11 +13,13 @@ use std::time::Duration;
 use termion::event::Key;
 use termion::input::TermRead;
 use crate::debug::debug_logger::{get_logs, log_disp};
+use crate::interface::parsing::command_parser::CommandKind;
+use crate::interface::parsing::mesh_parser::parse_mesh;
 use crate::rendering::renderer::Renderer;
 use crate::interface::input::Input;
 use crate::rendering::object::Object;
 
-const FRAME_TIME: Duration = Duration::from_micros(16_667);
+const FRAME_TIME: f32 = 1.0 / 60.0;
 fn main() {
     let mut stdout = stdout().into_raw_mode().expect("failed to convert terminal to raw mode");
     let mut stdin = async_stdin().keys();
@@ -44,7 +45,7 @@ fn main() {
         Err(e) => panic!("{}", e)
     };
 
-    let cube = Object::new(cube_mesh * size);
+    let cube = Object::new(cube_mesh);
     renderer.add_object(cube);
     
     'frame: loop {
@@ -53,7 +54,14 @@ fn main() {
                 break 'frame;
             }
             if let Some(cmd) = input.process_key(key) {
-                renderer.add_command(0, cmd);
+                match cmd {
+                    Ok(c) => match c.1 {
+                        CommandKind::Transform(t) => renderer.add_command(c.0.unwrap_or(0) as usize, t),
+                        CommandKind::Open => todo!(),
+                        CommandKind::Select => todo!(),
+                    },
+                    Err(e) => log_disp(2, e),
+                }
             }
         }
 
@@ -66,7 +74,7 @@ fn main() {
 
         renderer.show(&mut stdout);
 
-        sleep(FRAME_TIME);
+        sleep(Duration::from_secs_f32(FRAME_TIME));
     }
 
     write!(stdout, "{}{}", termion::cursor::Show, termion::screen::ToMainScreen).unwrap();

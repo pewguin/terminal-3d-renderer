@@ -1,15 +1,14 @@
-use std::time::Duration;
-use crate::interface::input::{ActiveCommand, CommandType, InterpolationMode};
+use glam::Quat;
+
+use crate::interface::parsing::command_parser::{InterpolationKind, Transformation, TransformationKind};
 use crate::math::mesh::Mesh;
-use crate::math::quaternion::Quaternion;
-use crate::math::vector::Vector;
+use crate::math::transform::Transform;
 
 #[derive(Clone, Debug)]
 pub struct Object {
     pub mesh: Mesh,
-    pub active_commands: Vec<ActiveCommand>,
-    rotation: Quaternion,
-    position: Vector,
+    pub active_commands: Vec<Transformation>,
+    pub transform: Transform,
 }
 
 impl Object {
@@ -17,72 +16,40 @@ impl Object {
         Object {
             mesh: m,
             active_commands: Vec::new(),
-            rotation: Quaternion::identity(),
-            position: Vector::new(0.0, 0.0, 0.0),
+            transform: Transform::IDENTITY
         }
     }
 
-    pub fn add_command(&mut self, command: ActiveCommand) {
+    pub fn add_command(&mut self, command: Transformation) {
         self.active_commands.push(command);
     }
     
-    pub fn pass_time(&mut self, time: Duration) {
+    pub fn pass_time(&mut self, time: f32) {
         for cmd in self.active_commands.iter_mut() {
-            cmd.time_passed += time;
+            cmd.time += time;
         }
     }
 
-    pub fn apply_commands(&mut self) -> Mesh {
-        let mut total_translation = self.position;
-        let mut total_rotation = self.rotation;
-        let mut over = false;
+    pub fn get_transformed_mesh(&mut self) -> Mesh {
+        let mut t = Transform::IDENTITY;
 
-        for cmd in &self.active_commands {
-            let mut translation = Vector::ZERO;
-            let mut rotation = Quaternion::identity();
-
-            match cmd.command {
-                CommandType::Move { delta } => translation += delta,
-                CommandType::Rotate { delta } => rotation = rotation * delta,
-            }
-
-            let coef: f32 = match cmd.interpolation {
-                InterpolationMode::Instant => {
-                    over = true;
-                    1.0
-                },
-                InterpolationMode::Linear { duration } => {
-                    over = cmd.time_passed > duration;
-                    cmd.time_passed.as_secs_f32() / duration.as_secs_f32()
-                },
-                InterpolationMode::Continuous => cmd.time_passed.as_secs_f32(),
-                InterpolationMode::Oscillation { period: _ } => todo!()
+        for transform in &self.active_commands {
+            let amount = match transform.interpolation {
+                InterpolationKind::Instant => transform.amount,
+                InterpolationKind::Linear { duration } => transform.time / duration * transform.amount,
+                InterpolationKind::Continuous => transform.time * transform.amount,
+                InterpolationKind::Oscillation { period: _ } => todo!(),
             };
 
-            translation *= coef;
-            rotation = Quaternion::identity().slerp(rotation, coef);
-            
-            if over {
-                self.position += translation;
-                self.rotation = self.rotation * rotation;
-            }
-            else {
-                total_translation += translation;
-                total_rotation = total_rotation * rotation;
+            let vec = transform.axes.to_vec3() * amount;
+
+            match transform.kind {
+                TransformationKind::Translate => { t.translation += vec },
+                TransformationKind::Rotate => { t.rotation = Quat::from_euler(glam::EulerRot::XYZ, vec.x, vec.y, vec.z) * t.rotation },
+                TransformationKind::Scale => { t.scale *= vec },
             }
         }
 
-        self.active_commands.retain(|cmd| {
-           match cmd.interpolation {
-               InterpolationMode::Instant => false,
-               InterpolationMode::Continuous => true,
-               InterpolationMode::Linear { duration } => {
-                   duration.as_secs_f32() > cmd.time_passed.as_secs_f32()
-               },
-               InterpolationMode::Oscillation { .. } => true,
-           }
-        });
-
-        self.mesh.clone().rotate(&total_rotation).translate(&total_translation)
+        self.mesh.transformed(&t.matrix())
     }
 }

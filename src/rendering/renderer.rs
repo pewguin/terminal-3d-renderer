@@ -1,6 +1,8 @@
 use std::{cmp::Ordering, io::Write, time::Duration};
 
-use crate::{debug::debug_logger::log, interface::input::ActiveCommand, math::{triangle::Triangle, vertex::Vertex}, rendering::{camera::Camera, object::Object, rasterizer::draw_triangle, screen_buffer::ScreenBuffer}};
+use glam::Vec3;
+
+use crate::{debug::debug_logger::log, interface::parsing::command_parser::Transformation, math::{triangle::Triangle}, rendering::{camera::Camera, object::Object, rasterizer::draw_triangle, screen_buffer::ScreenBuffer}};
 
 pub struct Renderer {
     buffer: ScreenBuffer,
@@ -11,7 +13,7 @@ pub struct Renderer {
 impl Renderer {
     pub fn new(width: u16, height: u16) -> Self {
         let buffer = ScreenBuffer::new(width, height);
-        let camera = Camera::new(Vertex::new(0.0, 0.0, -50.0), buffer.pixel_width, buffer.pixel_height);
+        let camera = Camera::new(Vec3::new(0.0, 0.0, -50.0), buffer.pixel_width, buffer.pixel_height);
         Self {
             buffer,
             camera,
@@ -19,7 +21,7 @@ impl Renderer {
         }
     }
 
-    pub fn update(&mut self, time: Duration) {
+    pub fn update(&mut self, time: f32) {
         for object in self.objects.iter_mut() {
             object.pass_time(time);
         }
@@ -42,7 +44,7 @@ impl Renderer {
 
     pub fn render(&mut self) {
         self.clear_buffer();
-        let mut tris = self.objects.iter_mut().flat_map(|o| o.apply_commands().tris.clone()).collect();
+        let mut tris = self.objects.iter_mut().flat_map(|o| o.get_transformed_mesh().tris).collect();
         Self::order_tris_by_z(&mut tris);
         for tri in tris {
             draw_triangle(&mut self.buffer, &tri, &self.camera);
@@ -53,7 +55,7 @@ impl Renderer {
         self.buffer.write(to);
     }
 
-    pub fn add_command(&mut self, index: usize, command: ActiveCommand) {
+    pub fn add_command(&mut self, index: usize, command: Transformation) {
         self.objects[index].add_command(command);
     }
 
