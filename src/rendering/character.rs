@@ -28,13 +28,13 @@ pub struct SubcharacterColor<C> {
 
 impl<C> SubcharacterColor<C> {
     pub fn update(&mut self, x: u8, y: u8, shade: C) {
-        self.colors[braile_byte_index(x, y) as usize].as_mut().map(|f| *f = shade);
+        self.colors[braile_byte_index(x, y) as usize] = Some(shade);
     }
 }
 
 impl<C: Default + Copy> Default for SubcharacterColor<C> {
     fn default() -> Self {
-        Self { colors: [Some(C::default()); 8] }
+        Self { colors: [None; 8] }
     }
 }
 

@@ -8,6 +8,14 @@ pub struct Transform {
 }
 
 impl Transform {
+    pub fn new(position: Vec3, rotation: Quat, scale: Vec3) -> Self {
+        Self {
+            translation: position,
+            rotation,
+            scale,
+        }
+    }
+
     pub const IDENTITY: Transform = Transform {
         translation: Vec3::ZERO,
         rotation: Quat::IDENTITY,

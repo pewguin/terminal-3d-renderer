@@ -14,7 +14,7 @@ use std::time::Duration;
 use termion::event::Key;
 use termion::input::TermRead;
 use crate::debug::debug_logger::{get_logs, log_disp};
-use crate::interface::parsing::command_parser::{CommandKind, Transformation};
+use crate::interface::parsing::command_parser::CommandKind;
 use crate::interface::parsing::mesh_parser::parse_mesh;
 use crate::rendering::renderer::Renderer;
 use crate::interface::input::Input;
@@ -48,6 +48,7 @@ fn main() {
 
     let mut cube = Object::new(cube_mesh);
     cube.transform.scale = Vec3::splat(size);
+    cube.transform.translation = Vec3::Z * 100.0;
     renderer.add_object(cube);
 
     let mut selected = 0;

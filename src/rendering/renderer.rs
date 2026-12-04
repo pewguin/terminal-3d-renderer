@@ -13,7 +13,7 @@ pub struct Renderer {
 impl Renderer {
     pub fn new(width: u16, height: u16) -> Self {
         let buffer = ScreenBuffer::new(width, height);
-        let camera = Camera::new(Vec3::new(0.0, 0.0, -50.0), buffer.pixel_width, buffer.pixel_height);
+        let camera = Camera::new(Vec3::new(0.0, 0.0, 0.0), buffer.pixel_width, buffer.pixel_height);
         Self {
             buffer,
             camera,
