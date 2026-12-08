@@ -39,18 +39,6 @@ fn main() {
     renderer.clear_buffer();
     let mut input = Input::new();
 
-    let size = 40.0;
-
-    let cube_mesh = match parse_mesh(&Path::new("assets/torus.obj")) {
-        Ok(mesh) => mesh,
-        Err(e) => panic!("{}", e)
-    };
-
-    let mut cube = Object::new(cube_mesh);
-    cube.transform.scale = Vec3::splat(size);
-    cube.transform.translation = Vec3::Z * 100.0;
-    renderer.add_object(cube);
-
     let mut selected = 0;
     
     'frame: loop {
